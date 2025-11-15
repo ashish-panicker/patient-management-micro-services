@@ -1,8 +1,38 @@
 spring:
   application:
     name: patient-management
+  jackson:
+    time-zone: Asia/Kolkata
+  datasource:
+    url: ${PATIENT_DB_URL:jdbc:mysql://localhost:3306/patient_db?useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${PATIENT_DB_USERNAME:patient_db_user}
+    password: ${PATIENT_DB_PASSWORD:app123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update  # recommended: validate (in production)
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+    show-sql: true
+  sql:
+    init:
+      mode: always
+  logging:
+    level:
+      root: INFO
+      org.springframework.web: INFO
+      org.hibernate.SQL: DEBUG           # Show SQL
+      org.hibernate.type.descriptor.sql.BasicBinder: TRACE  # Show SQL Params (detailed)
+logging:
+  file:
+    name: logs/patient_service.log
+  pattern:
+    console: "%-5level [%thread] %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
 server:
   port: 8081
+debug: true
 management:
   endpoints:
     web:
