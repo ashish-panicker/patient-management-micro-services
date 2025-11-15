@@ -1,29 +1,28 @@
-FROM maven:3.9.8-eclipse-temurin-21 AS build
+# BUILD STAGE
+FROM maven:3.9.6-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Copy pom.xml to current working directory
-copy pom.xml .
+# Copy pom.xml first to leverage Docker layer caching
+COPY pom.xml .
 
-# Downlaod deps
-RUN mvn -q -e -B dependency:go-offline
+# Download dependencies (cached unless pom.xml changes)
+RUN mvn -B dependency:go-offline
 
-# Copy the source code to src folder in workdir
+# Now copy the source code
 COPY src ./src
 
-# Build the application
-RUN mvn -q -e -B clean package -DskipTests
+# Build the application (skip tests for faster build)
+RUN mvn -B package -DskipTests
 
-
-# Layer 2
+# RUNTIME
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# Copy from build
+# Copy only the built JAR from stage 1
 COPY --from=build /app/target/*.jar app.jar
 
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=75.0 -XX:UseContainerSupport"
-
+# Expose application port
 EXPOSE 8081
 
-#ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
-ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS} -jar app.jar"]
+# JVM optimization flags for containers
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]

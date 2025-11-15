@@ -1,6 +1,7 @@
 package com.example.patientmanagement.exception;
 
 import com.example.patientmanagement.dto.ResponseDto;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -67,9 +68,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Nullable
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
-                                                                  HttpHeaders headers,
+                                                                  @NonNull HttpHeaders headers,
                                                                   HttpStatusCode status,
-                                                                  WebRequest request) {
+                                                                  @NonNull WebRequest request) {
         Map<String, String> errors = new HashMap<>();
         errors.put("status", status.toString());
         ex.getBindingResult().getFieldErrors().forEach(err -> errors.put(err.getField(), err.getDefaultMessage()));

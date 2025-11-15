@@ -1,6 +1,6 @@
 spring:
   application:
-    name: patient-management
+    name: patient-service
   jackson:
     time-zone: Asia/Kolkata
   datasource:
@@ -37,4 +37,4 @@ management:
   endpoints:
     web:
       exposure:
-        include: health, info, prometheus
+        include: "prometheus,health,info,metrics"
